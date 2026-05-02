@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="会社レビュー">
+<meta name="theme-color" content="#ffffff" id="theme-color-meta">
+<title>会社レビュー</title>
+<link rel="manifest" id="manifest-link">
+<style>
+:root {
+  --bg: #f8f9fa;
+  --bg2: #ffffff;
+  --bg3: #f1f3f4;
+  --bg4: #e8eaed;
+  --text: #202124;
+  --text2: #5f6368;
+  --text3: #9aa0a6;
+  --border: #dadce0;
+  --border2: #e0e0e0;
+  --accent: #1a73e8;
+  --accent-bg: #e8f0fe;
+  --accent-text: #1967d2;
+  --star: #fbbc04;
+  --star-empty: #dadce0;
+  --danger: #ea4335;
+  --danger-bg: #fce8e6;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --topbar-h: 56px;
+  --bottom-h: 64px;
+}
+.dark {
+  --bg: #111213;
+  --bg2: #1e1f20;
+  --bg3: #2a2b2d;
+  --bg4: #35373a;
+  --text: #e8eaed;
+  --text2: #9aa0a6;
+  --text3: #5f6368;
+  --border: #3c4043;
+  --border2: #2d2f31;
+  --accent: #8ab4f8;
+  --accent-bg: #172342;
+  --accent-text: #8ab4f8;
+  --star-empty: #3c4043;
+  --danger: #f28b82;
+  --danger-bg: #2d1b18;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  transition: background 0.2s, color 0.2s;
+  overscroll-behavior: none;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--topbar-h);
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.topbar-brand { display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.tb-btn {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: none;
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.tb-btn:hover, .tb-btn:active { background: var(--bg3); }
+.tb-btn.active { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent); }
+
+/* MAIN SCROLL AREA */
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 14px 100px;
+}
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.card-body { padding: 16px; }
+
+/* SETTINGS */
+.settings-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.settings-toggle .arrow { transition: transform 0.2s; font-size: 11px; }
+.settings-toggle.open .arrow { transform: rotate(180deg); }
+.settings-body { border-top: 1px solid var(--border2); padding: 14px 16px; display: none; }
+.settings-body.open { display: block; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sf { display: flex; flex-direction: column; gap: 4px; }
+.sf.full { grid-column: 1 / -1; }
+.sf label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; }
+.sf input {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.sf input:focus { border-color: var(--accent); }
+
+/* HEADER CARD */
+.company-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.company-avatar {
+  width: 60px; height: 60px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid var(--border2);
+}
+.company-info { flex: 1; min-width: 0; }
+.company-name { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; word-break: break-word; }
+.company-sub { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+
+.rating-block {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  margin-bottom: 14px;
+}
+.big-num { font-size: 52px; font-weight: 300; line-height: 1; color: var(--text); min-width: 64px; }
+.rating-right { flex: 1; }
+.avg-stars { font-size: 20px; color: var(--star); letter-spacing: 2px; margin-bottom: 2px; }
+.count-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+.bar-rows { display: flex; flex-direction: column; gap: 3px; }
+.bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+.bar-track { flex: 1; height: 5px; background: var(--bg4); border-radius: 3px; overflow: hidden; max-width: 100px; }
+.bar-fill { height: 100%; background: var(--star); border-radius: 3px; transition: width 0.4s; }
+.bar-n { min-width: 14px; text-align: right; }
+
+.action-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.act-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: none;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.act-btn:active { background: var(--bg3); }
+.act-btn.bm-active { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent); }
+
+/* REVIEWS */
+.reviews-hdr {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.reviews-title { font-size: 15px; font-weight: 600; }
+.add-btn-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.add-btn-pill:active { opacity: 0.85; }
+
+.review-card { margin-bottom: 10px; }
+.review-card .card-body { padding: 14px 16px; }
+.rc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rc-user { display: flex; align-items: center; gap: 9px; }
+.rc-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0;
+}
+.rc-name { font-size: 14px; font-weight: 600; }
+.rc-date { font-size: 12px; color: var(--text2); }
+.rc-del {
+  background: none; border: none;
+  color: var(--text3); cursor: pointer;
+  font-size: 20px; line-height: 1;
+  padding: 4px; border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.rc-del:active { color: var(--danger); background: var(--danger-bg); }
+.rc-subject { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+.rc-stars { font-size: 15px; color: var(--star); letter-spacing: 1px; margin-bottom: 6px; }
+.rc-body { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+.no-reviews {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--text2);
+}
+.no-reviews-icon { font-size: 36px; margin-bottom: 10px; }
+
+/* BOTTOM BAR */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--bg2);
+  border-top: 1px solid var(--border2);
+  padding: 10px 16px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.bottom-bar::-webkit-scrollbar { display: none; }
+.bb-label { font-size: 12px; color: var(--text2); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.bb-btn {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.bb-btn:active { background: var(--bg3); }
+.bb-sep { width: 1px; height: 24px; background: var(--border2); flex-shrink: 0; }
+
+/* MODALS */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  align-items: flex-end;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.overlay.open { display: flex; }
+@media (min-width: 600px) {
+  .overlay { align-items: center; }
+  .modal { border-radius: var(--radius) !important; max-width: 460px; margin: 0 auto; }
+}
+.modal {
+  background: var(--bg2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+.mf { margin-bottom: 14px; }
+.mf label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+.mf input, .mf textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  font-family: inherit;
+  -webkit-appearance: none;
+  transition: border-color 0.15s;
+}
+.mf input:focus, .mf textarea:focus { border-color: var(--accent); }
+.mf textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+.half-star-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.hs {
+  font-size: 30px;
+  cursor: pointer;
+  color: var(--star-empty);
+  line-height: 1;
+  padding: 4px 1px;
+  transition: color 0.08s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.hs.lit { color: var(--star); }
+.hs-label { font-size: 14px; color: var(--text2); font-weight: 500; margin-left: 6px; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.modal-actions button {
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+.modal-actions .primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.modal-actions .primary:active { opacity: 0.85; }
+
+.bm-list { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
+.bm-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.bm-item:active { background: var(--bg3); }
+.bm-item-info { flex: 1; min-width: 0; }
+.bm-item-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-item-sub { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-del-btn {
+  background: none; border: none;
+  color: var(--text3); cursor: pointer;
+  font-size: 18px; padding: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.bm-del-btn:active { color: var(--danger); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: calc(var(--bottom-h) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #323232;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 9999;
+  white-space: nowrap;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; }
+
+/* RESPONSIVE PC */
+@media (min-width: 600px) {
+  :root { --topbar-h: 56px; }
+  .settings-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 16px 20px 80px; }
+  .company-name { font-size: 22px; }
+  .big-num { font-size: 56px; }
+  .bar-track { max-width: 130px; }
+  .bottom-bar { justify-content: center; padding: 10px 24px; }
+  .overlay { align-items: center; }
+}
+@media (min-width: 900px) {
+  .main { padding: 20px 24px 80px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">会社レビュー</span>
+  </div>
+  <div class="topbar-right">
+    <button class="tb-btn" id="dark-btn" onclick="toggleDark()">🌙 ダーク</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SETTINGS -->
+  <div class="card" style="margin-bottom:12px">
+    <button class="settings-toggle" id="stg-toggle" onclick="toggleSettings()">
+      <span>⚙ ページ設定</span>
+      <span class="arrow">▼</span>
+    </button>
+    <div class="settings-body" id="stg-body">
+      <div class="settings-grid">
+        <div class="sf full">
+          <label>会社名</label>
+          <input id="inp-company" type="text" value="株式会社サンプル" oninput="updateHeader()">
+        </div>
+        <div class="sf">
+          <label>所在国（例: 日本 🇯🇵）</label>
+          <input id="inp-country" type="text" value="日本 🇯🇵" oninput="updateHeader()">
+        </div>
+        <div class="sf">
+          <label>電話番号</label>
+          <input id="inp-phone" type="tel" value="03-1234-5678">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER CARD -->
+  <div class="card" id="header-card">
+    <div class="card-body">
+      <div class="company-row">
+        <div class="company-avatar" id="disp-avatar">株</div>
+        <div class="company-info">
+          <div class="company-name" id="disp-company">株式会社サンプル</div>
+          <div class="company-sub">📍 <span id="disp-country">日本 🇯🇵</span></div>
+        </div>
+      </div>
+      <div class="rating-block">
+        <div class="big-num" id="disp-score">—</div>
+        <div class="rating-right">
+          <div class="avg-stars" id="disp-avg-stars">☆☆☆☆☆</div>
+          <div class="count-label" id="disp-count">0件のレビュー</div>
+          <div class="bar-rows" id="bar-rows"></div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="act-btn" id="bm-btn" onclick="bookmarkCurrent()">🔖 ブックマーク</button>
+        <button class="act-btn" onclick="callPhone()">📞 電話する</button>
+        <button class="act-btn" onclick="showToast('通報を受け付けました')">📢 通報</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="reviews-hdr">
+    <div class="reviews-title">カスタマーレビュー</div>
+    <button class="add-btn-pill" onclick="openAddModal()">＋ 追加</button>
+  </div>
+
+  <div id="reviews-list"></div>
+  <div id="no-reviews" class="no-reviews">
+    <div class="no-reviews-icon">📝</div>
+    <div style="font-size:15px;font-weight:500;margin-bottom:4px">まだレビューがありません</div>
+    <div style="font-size:13px;color:var(--text3)">「追加」ボタンからレビューを投稿できます</div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar" id="bottom-bar">
+  <span class="bb-label">書き出し</span>
+  <button class="bb-btn" onclick="exportText()">📋 文章</button>
+  <button class="bb-btn" onclick="exportImage()">🖼 画像</button>
+  <div class="bb-sep"></div>
+  <span class="bb-label">データ</span>
+  <button class="bb-btn" onclick="openLoadModal()">📂 読み込み</button>
+</div>
+
+<!-- ADD REVIEW MODAL -->
+<div class="overlay" id="add-overlay" onclick="overlayClose(event,'add-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">レビューを追加</div>
+    <div class="mf">
+      <label>件名</label>
+      <input id="m-subject" type="text" placeholder="例: 丁寧な対応でした">
+    </div>
+    <div class="mf">
+      <label>評価（0.5 刻み）</label>
+      <div class="half-star-wrap" id="hs-row">
+        <span class="hs" data-v="1">★</span>
+        <span class="hs" data-v="1.5">★</span>
+        <span class="hs" data-v="2">★</span>
+        <span class="hs" data-v="2.5">★</span>
+        <span class="hs" data-v="3">★</span>
+        <span class="hs" data-v="3.5">★</span>
+        <span class="hs" data-v="4">★</span>
+        <span class="hs" data-v="4.5">★</span>
+        <span class="hs" data-v="5">★</span>
+        <span class="hs-label" id="hs-label">未選択</span>
+      </div>
+    </div>
+    <div class="mf">
+      <label>ユーザー名</label>
+      <input id="m-user" type="text" placeholder="例: 田中太郎">
+    </div>
+    <div class="mf">
+      <label>本文</label>
+      <textarea id="m-body" placeholder="レビューの内容を入力してください"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeOverlay('add-overlay')">キャンセル</button>
+      <button class="primary" onclick="addReview()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOAD MODAL -->
+<div class="overlay" id="load-overlay" onclick="overlayClose(event,'load-overlay')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📂 保存済みページ</div>
+    <div id="bm-list-wrap"></div>
+    <div class="modal-actions">
+      <button onclick="closeOverlay('load-overlay')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+var reviews = [];
+var selectedRating = 0;
+var darkMode = false;
+
+// PWA manifest (inline)
+(function(){
+  var manifest = {
+    name: '会社レビュー',
+    short_name: 'レビュー',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#ffffff',
+    theme_color: '#1a73e8',
+    icons: [
+      { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%231a73e8"/><text y=".9em" font-size="75" x="12">⭐</text></svg>', sizes: '192x192', type: 'image/svg+xml' }
+    ]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  document.getElementById('manifest-link').setAttribute('href', url);
+})();
+
+function toggleDark() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('dark', darkMode);
+  var btn = document.getElementById('dark-btn');
+  btn.textContent = darkMode ? '☀ ライト' : '🌙 ダーク';
+  btn.classList.toggle('active', darkMode);
+  document.getElementById('theme-color-meta').content = darkMode ? '#111213' : '#ffffff';
+}
+
+function toggleSettings() {
+  var btn = document.getElementById('stg-toggle');
+  var body = document.getElementById('stg-body');
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+function starsHTML(n) {
+  var s = '';
+  for (var i = 1; i <= 5; i++) {
+    if (n >= i) s += '★';
+    else if (n >= i - 0.5) s += '<span style="display:inline-block;position:relative;color:var(--star-empty)">★<span style="position:absolute;left:0;overflow:hidden;width:50%;color:var(--star)">★</span></span>';
+    else s += '<span style="color:var(--star-empty)">★</span>';
+  }
+  return s;
+}
+
+function starsText(n) {
+  var s = '';
+  for (var i = 1; i <= 5; i++) {
+    if (n >= i) s += '★';
+    else if (n >= i - 0.5) s += '½';
+    else s += '☆';
+  }
+  return s;
+}
+
+function getAvg() {
+  if (!reviews.length) return 0;
+  return reviews.reduce(function(a,r){ return a + r.rating; }, 0) / reviews.length;
+}
+
+function updateHeader() {
+  var company = document.getElementById('inp-company').value || '（未設定）';
+  var country = document.getElementById('inp-country').value || '';
+  document.getElementById('disp-company').textContent = company;
+  document.getElementById('disp-country').textContent = country;
+  var ch = company.trim()[0] || '?';
+  document.getElementById('disp-avatar').textContent = ch;
+  updateRatings();
+}
+
+function updateRatings() {
+  var cnt = reviews.length;
+  var avg = getAvg();
+  var scoreEl = document.getElementById('disp-score');
+  var starsEl = document.getElementById('disp-avg-stars');
+  var countEl = document.getElementById('disp-count');
+  if (!cnt) {
+    scoreEl.textContent = '—';
+    starsEl.innerHTML = '<span style="color:var(--star-empty)">☆☆☆☆☆</span>';
+    countEl.textContent = '0件のレビュー';
+  } else {
+    scoreEl.textContent = avg.toFixed(1);
+    starsEl.innerHTML = starsHTML(avg);
+    countEl.textContent = cnt + '件のレビュー';
+  }
+  renderBars();
+}
+
+function renderBars() {
+  var el = document.getElementById('bar-rows');
+  el.innerHTML = '';
+  for (var s = 5; s >= 1; s--) {
+    var n = reviews.filter(function(r){ return Math.round(r.rating) === s; }).length;
+    var pct = reviews.length ? Math.round(n / reviews.length * 100) : 0;
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = '<span>' + s + '★</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><span class="bar-n">' + n + '</span>';
+    el.appendChild(row);
+  }
+}
+
+function renderReviews() {
+  var list = document.getElementById('reviews-list');
+  var noMsg = document.getElementById('no-reviews');
+  list.innerHTML = '';
+  if (!reviews.length) { noMsg.style.display = 'block'; return; }
+  noMsg.style.display = 'none';
+  var avatarBgs = ['#e8f0fe','#e6f4ea','#fce8e6','#fef7e0','#f3e8fd'];
+  var avatarFgs = ['#1967d2','#137333','#c5221f','#b06000','#6200ea'];
+  reviews.forEach(function(r, i) {
+    var card = document.createElement('div');
+    card.className = 'card review-card';
+    var ci = (r.user.charCodeAt(0) || 0) % 5;
+    var initials = r.user ? r.user[0].toUpperCase() : '?';
+    card.innerHTML = '<div class="card-body">' +
+      '<div class="rc-header">' +
+        '<div class="rc-user">' +
+          '<div class="rc-avatar" style="background:' + avatarBgs[ci] + ';color:' + avatarFgs[ci] + '">' + esc(initials) + '</div>' +
+          '<div><div class="rc-name">' + esc(r.user) + '</div><div class="rc-date">' + esc(r.date) + '</div></div>' +
+        '</div>' +
+        '<button class="rc-del" onclick="delReview(' + i + ')">×</button>' +
+      '</div>' +
+      '<div class="rc-subject">' + esc(r.subject) + '</div>' +
+      '<div class="rc-stars">' + starsHTML(r.rating) + ' <span style="font-size:12px;color:var(--text2)">' + r.rating.toFixed(1) + '</span></div>' +
+      '<div class="rc-body">' + esc(r.body) + '</div>' +
+    '</div>';
+    list.appendChild(card);
+  });
+  updateRatings();
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function delReview(i) {
+  if (!confirm('このレビューを削除しますか？')) return;
+  reviews.splice(i, 1);
+  renderReviews();
+}
+
+// HALF STARS
+var hsEls = document.querySelectorAll('.hs');
+hsEls.forEach(function(el) {
+  el.addEventListener('click', function() {
+    selectedRating = parseFloat(this.dataset.v);
+    updateHsUI(0);
+  });
+  el.addEventListener('mouseover', function() { updateHsUI(parseFloat(this.dataset.v)); });
+  el.addEventListener('mouseout', function() { updateHsUI(0); });
+  // touch
+  el.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    selectedRating = parseFloat(this.dataset.v);
+    updateHsUI(0);
+  }, {passive:false});
+});
+
+function updateHsUI(hover) {
+  var v = hover || selectedRating;
+  hsEls.forEach(function(el) {
+    el.classList.toggle('lit', parseFloat(el.dataset.v) <= v);
+  });
+  document.getElementById('hs-label').textContent = v > 0 ? v.toFixed(1) + ' / 5.0' : '未選択';
+}
+
+function openAddModal() {
+  selectedRating = 0;
+  ['m-subject','m-user','m-body'].forEach(function(id){ document.getElementById(id).value = ''; });
+  updateHsUI(0);
+  document.getElementById('add-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function addReview() {
+  var subj = document.getElementById('m-subject').value.trim();
+  var user = document.getElementById('m-user').value.trim();
+  var body = document.getElementById('m-body').value.trim();
+  if (!subj) { showToast('件名を入力してください'); return; }
+  if (!selectedRating) { showToast('評価を選んでください'); return; }
+  if (!user) { showToast('ユーザー名を入力してください'); return; }
+  var d = new Date();
+  var date = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+  reviews.push({ subject:subj, rating:selectedRating, user:user, body:body, date:date });
+  renderReviews();
+  closeOverlay('add-overlay');
+  showToast('レビューを追加しました');
+}
+
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function overlayClose(e, id) {
+  if (e.target === document.getElementById(id)) closeOverlay(id);
+}
+
+// BOOKMARK
+function bookmarkCurrent() {
+  var data = {
+    company: document.getElementById('inp-company').value,
+    country: document.getElementById('inp-country').value,
+    phone: document.getElementById('inp-phone').value,
+    reviews: JSON.parse(JSON.stringify(reviews)),
+    savedAt: new Date().toLocaleString('ja-JP')
+  };
+  var all = getBookmarks();
+  all['bm_' + Date.now()] = data;
+  localStorage.setItem('review_bm', JSON.stringify(all));
+  var btn = document.getElementById('bm-btn');
+  btn.classList.add('bm-active');
+  showToast('「' + data.company + '」を保存しました');
+  setTimeout(function(){ btn.classList.remove('bm-active'); }, 2000);
+}
+
+function getBookmarks() {
+  try { return JSON.parse(localStorage.getItem('review_bm') || '{}'); } catch(e) { return {}; }
+}
+
+function openLoadModal() {
+  var all = getBookmarks();
+  var keys = Object.keys(all).reverse();
+  var wrap = document.getElementById('bm-list-wrap');
+  if (!keys.length) {
+    wrap.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text2);font-size:14px">保存済みのページがありません<br><small style="color:var(--text3)">ブックマークボタンで保存できます</small></div>';
+  } else {
+    wrap.innerHTML = '<div class="bm-list" id="bm-list"></div>';
+    var list = document.getElementById('bm-list');
+    keys.forEach(function(k) {
+      var d = all[k];
+      var item = document.createElement('div');
+      item.className = 'bm-item';
+      item.innerHTML = '<div class="bm-item-info" onclick="loadBm(\'' + k + '\')">' +
+        '<div class="bm-item-name">' + esc(d.company) + '</div>' +
+        '<div class="bm-item-sub">' + esc(d.country) + '　' + (d.reviews||[]).length + '件　' + d.savedAt + '</div>' +
+      '</div>' +
+      '<button class="bm-del-btn" onclick="delBm(\'' + k + '\')">🗑</button>';
+      list.appendChild(item);
+    });
+  }
+  document.getElementById('load-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function loadBm(key) {
+  var all = getBookmarks();
+  var d = all[key];
+  if (!d) return;
+  document.getElementById('inp-company').value = d.company || '';
+  document.getElementById('inp-country').value = d.country || '';
+  document.getElementById('inp-phone').value = d.phone || '';
+  reviews = d.reviews || [];
+  renderReviews();
+  updateHeader();
+  closeOverlay('load-overlay');
+  showToast('「' + d.company + '」を読み込みました');
+}
+
+function delBm(key) {
+  if (!confirm('この保存データを削除しますか？')) return;
+  var all = getBookmarks();
+  delete all[key];
+  localStorage.setItem('review_bm', JSON.stringify(all));
+  openLoadModal();
+}
+
+function callPhone() {
+  var ph = document.getElementById('inp-phone').value;
+  if (ph) { window.location.href = 'tel:' + ph.replace(/[^\d+]/g,''); }
+  showToast('📞 ' + ph + ' に発信します');
+}
+
+// EXPORT TEXT
+function exportText() {
+  var company = document.getElementById('inp-company').value || '（未設定）';
+  var country = document.getElementById('inp-country').value || '';
+  var phone = document.getElementById('inp-phone').value || '未設定';
+  var avg = reviews.length ? getAvg().toFixed(1) : '—';
+  var avgStars = reviews.length ? starsText(parseFloat(avg)) : '☆☆☆☆☆';
+  var lines = [
+    company + '　' + country,
+    '平均評価　' + avg + ' ' + avgStars,
+    '🔖ブックマークに保存',
+    '📞電話番号に発信（' + phone + '）',
+    '📢通報',
+    '',
+    'カスタマーレビュー'
+  ];
+  if (!reviews.length) lines.push('（レビューなし）');
+  reviews.forEach(function(r) {
+    lines.push('', '件名　' + r.subject, '評価 ' + starsText(r.rating), 'ユーザー名 ' + r.user, r.body || '（本文なし）');
+  });
+  var text = lines.join('\n');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){ showToast('クリップボードにコピーしました'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('クリップボードにコピーしました');
+  }
+}
+
+// EXPORT IMAGE
+function exportImage() {
+  var hideEls = [document.querySelector('.topbar'), document.querySelector('.settings-panel,.card:first-child'), document.getElementById('bottom-bar')];
+  hideEls = [document.querySelector('.topbar'), document.getElementById('bottom-bar')];
+  hideEls.forEach(function(el){ if(el) el.style.visibility='hidden'; });
+  var stgPanel = document.querySelector('.card');
+  if (stgPanel) stgPanel.style.display = 'none';
+
+  html2canvas(document.body, {
+    backgroundColor: darkMode ? '#111213' : '#f8f9fa',
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    windowWidth: document.documentElement.scrollWidth,
+    windowHeight: document.documentElement.scrollHeight
+  }).then(function(canvas) {
+    hideEls.forEach(function(el){ if(el) el.style.visibility=''; });
+    if (stgPanel) stgPanel.style.display = '';
+    var link = document.createElement('a');
+    link.download = 'review_page.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('画像を保存しました');
+  }).catch(function() {
+    hideEls.forEach(function(el){ if(el) el.style.visibility=''; });
+    if (stgPanel) stgPanel.style.display = '';
+    showToast('画像の生成に失敗しました');
+  });
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+updateHeader();
+renderReviews();
+</script>
+</body>
+</html>
